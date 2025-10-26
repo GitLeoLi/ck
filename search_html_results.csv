@@ -1,0 +1,33 @@
+网站地址,站内搜索部分HTML,状态
+https://www.yinghua12.com/index.php/vod/show/id/26/page/5.html,"<form action=""/index.php/vod/search.html"" id=""search"" method=""get"" name=""search"" onsubmit=""return qrsearch();"">
+ <input autocomplete=""off"" class=""mac_wd form-control"" name=""wd"" placeholder=""请输入关键词..."" type=""text"" value=""""/>
+ <button class=""submit"" id=""searchbutton"" type=""submit"">
+  <i class=""icon iconfont icon-search"">
+  </i>
+ </button>
+</form>
+",成功
+http://www.yonteng.com/album/huangjingxiaojiedemimishenghuo-2-1.html,"<form action=""/search/"" autocomplete=""off"" class=""zanpian_search"" data-limit=""10"" id=""formsearch"" method=""post"" name=""formsearch"">
+ <input class=""form-control zanpian_wd"" id=""wd"" name=""wd"" placeholder=""输入影片关键词..."" required="""" type=""text""/>
+ <button class=""btn btn-search"" type=""submit"">
+  <i class=""icon iconfont"">
+   
+  </i>
+ </button>
+</form>
+",成功
+http://longjunjh.com,"<form action=""/vodsearch/-------------.html"" class=""ff-search"" id=""ff-search"" role=""search"">
+ <div class=""form-group"">
+  <div class=""search-9"">
+   <i class=""icon-search"">
+   </i>
+   <input class=""form-control"" id=""ff-wd"" name=""wd"" placeholder=""输入关键词搜索^_^"" title="""" type=""text""/>
+  </div>
+  <div class=""col-sm-3 ff-col-0"">
+   <button class=""btn btn-default"" type=""submit"">
+    搜视频
+   </button>
+  </div>
+ </div>
+</form>
+",成功

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表单提取器测试</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+        }
+        .section h3 {
+            color: #555;
+            margin-top: 0;
+        }
+        .result {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+        .csv-output {
+            background-color: #e8f5e8;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            white-space: pre;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .form-count {
+            color: #28a745;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🕷️ HTML表单关键信息提取器</h1>
+        
+        <div class="section">
+            <h3>📋 原始表单HTML</h3>
+            <div class="result" id="originalForms">
+                <!-- 原始表单HTML将在这里显示 -->
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>🎯 提取结果</h3>
+            <button onclick="extractForms()">🔍 提取表单信息</button>
+            <button onclick="downloadCSV()">📥 下载CSV文件</button>
+            <button onclick="clearResults()">🗑️ 清空结果</button>
+            
+            <div id="extractionResults" style="margin-top: 20px;">
+                <!-- 提取结果将在这里显示 -->
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>📊 CSV格式输出</h3>
+            <div class="csv-output" id="csvOutput">
+                <!-- CSV输出将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="formExtractor.js"></script>
+    <script>
+        // 示例表单HTML
+        const sampleForms = [
+            `<form action="/index.php/vod/search.html" id="search" method="get" name="search" onsubmit="return qrsearch();">
+                <input autocomplete="off" class="mac_wd form-control" name="wd" placeholder="请输入关键词..." type="text" value=""/>
+                <button class="submit" id="searchbutton" type="submit">
+                    <i class="icon iconfont icon-search"></i>
+                </button>
+            </form>`,
+            `<form action="/search/" autocomplete="off" class="zanpian_search" data-limit="10" id="formsearch" method="post" name="formsearch">
+                <input class="form-control zanpian_wd" id="wd" name="wd" placeholder="输入影片关键词..." required="" type="text"/>
+                <button class="btn btn-search" type="submit">
+                    <i class="icon iconfont"></i>
+                </button>
+            </form>`
+        ];
+
+        let currentForms = [];
+        let currentCSV = '';
+
+        // 页面加载时显示原始表单
+        window.onload = function() {
+            displayOriginalForms();
+        };
+
+        function displayOriginalForms() {
+            const originalDiv = document.getElementById('originalForms');
+            originalDiv.textContent = sampleForms.join('\n\n' + '='.repeat(50) + '\n\n');
+        }
+
+        function extractForms() {
+            const extractor = new FormExtractor();
+            
+            // 提取所有表单信息
+            const allForms = [];
+            sampleForms.forEach(html => {
+                const forms = extractor.extractForms(html);
+                allForms.push(...forms);
+            });
+            
+            currentForms = allForms;
+            currentCSV = extractor.toCSV(allForms);
+            
+            // 显示提取结果
+            displayResults(allForms);
+            
+            // 显示CSV输出
+            document.getElementById('csvOutput').textContent = currentCSV;
+        }
+
+        function displayResults(forms) {
+            const resultsDiv = document.getElementById('extractionResults');
+            
+            if (forms.length === 0) {
+                resultsDiv.innerHTML = '<p style="color: red;">未找到表单信息</p>';
+                return;
+            }
+            
+            let html = `<p class="form-count">✅ 成功提取到 ${forms.length} 个表单信息</p>`;
+            
+            forms.forEach((form, index) => {
+                html += `
+                    <div style="margin: 15px 0; padding: 15px; border: 2px solid #007bff; border-radius: 8px;">
+                        <h4 style="color: #007bff; margin: 0 0 10px 0;">表单 ${form.index}</h4>
+                        <table>
+                            <tr><th width="30%">属性</th><th>值</th></tr>
+                            <tr><td><span class="highlight">Action</span></td><td>${escapeHtml(form.action)}</td></tr>
+                            <tr><td><span class="highlight">Method</span></td><td>${escapeHtml(form.method)}</td></tr>
+                            <tr><td><span class="highlight">ID</span></td><td>${escapeHtml(form.id)}</td></tr>
+                            <tr><td><span class="highlight">Name</span></td><td>${escapeHtml(form.name)}</td></tr>
+                            <tr><td><span class="highlight">Input Name</span></td><td>${escapeHtml(form.inputName)}</td></tr>
+                            <tr><td><span class="highlight">Placeholder</span></td><td>${escapeHtml(form.inputPlaceholder)}</td></tr>
+                            <tr><td><span class="highlight">Required</span></td><td>${form.inputRequired ? '✅ 是' : '❌ 否'}</td></tr>
+                            <tr><td><span class="highlight">OnSubmit</span></td><td>${escapeHtml(form.onsubmit)}</td></tr>
+                            <tr><td><span class="highlight">表单类名</span></td><td>${escapeHtml(form.formClass)}</td></tr>
+                            <tr><td><span class="highlight">自动完成</span></td><td>${escapeHtml(form.autocomplete)}</td></tr>
+                        </table>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        function downloadCSV() {
+            if (!currentCSV) {
+                alert('请先提取表单信息！');
+                return;
+            }
+            
+            const blob = new Blob([currentCSV], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'extracted_forms.csv');
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('extractionResults').innerHTML = '';
+            document.getElementById('csvOutput').textContent = '';
+            currentForms = [];
+            currentCSV = '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
